@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-<title>Змейка весёлая игра.</title>
+<title>Змейка весёлая игра 2.0</title>
 <style>
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;background:#101c10;color:#fff;font-family:sans-serif;user-select:none;overflow:hidden;touch-action:none}
 .p{display:flex;justify-content:space-between;align-items:center;width:420px;max-width:95vw;margin-bottom:8px;font-size:18px;font-weight:bold;background:#1b301b;padding:9px 14px;border-radius:10px;box-sizing:border-box}
@@ -12,13 +12,16 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 .m{background:#2e5929;border:none;color:#fff;font-size:16px;padding:4px 9px;border-radius:6px;cursor:pointer}
 .w{position:relative;width:420px;height:420px;max-width:95vw;max-height:95vw}
 canvas{display:block;width:100%;height:100%;border:6px solid #2e5929;border-radius:10px;box-sizing:border-box}
-.o{position:absolute;inset:6px;background:rgba(12,24,12,.92);border-radius:6px;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:15px}
+.o{position:absolute;inset:6px;background:rgba(12,24,12,.94);border-radius:6px;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px}
 .o.on{display:flex}
-.row{display:flex;gap:8px;margin:8px 0 14px;flex-wrap:wrap;justify-content:center}
-.chip{padding:7px 12px;border-radius:8px;border:2px solid #3c6e37;background:#1d351d;color:#fff;cursor:pointer;font-size:14px;font-weight:bold}
+.row{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap;justify-content:center}
+.chip{padding:6px 10px;border-radius:8px;border:2px solid #3c6e37;background:#1d351d;color:#fff;cursor:pointer;font-size:13px;font-weight:bold}
 .chip.act{border-color:#ffd54f;background:#2e5929;color:#ffd54f}
-.btn{margin-top:10px;padding:11px 28px;font-size:18px;font-weight:bold;color:#fff;background:#43a047;border:none;border-radius:8px;cursor:pointer;box-shadow:0 4px 12px rgba(67,160,71,.4)}
+.btn{margin-top:8px;padding:10px 24px;font-size:17px;font-weight:bold;color:#fff;background:#43a047;border:none;border-radius:8px;cursor:pointer;box-shadow:0 4px 12px rgba(67,160,71,.4)}
 .btn:hover{background:#4caf50}
+.inp{padding:8px 12px;border-radius:8px;border:2px solid #43a047;background:#1b301b;color:#fff;font-size:15px;text-align:center;margin:8px 0;outline:none;width:180px}
+.tbl{width:85%;margin:10px 0;font-size:15px;text-align:left}
+.tbl div{display:flex;justify-content:space-between;padding:5px 8px;border-bottom:1px solid #2e5929}
 .h{margin-top:10px;font-size:12px;color:#9ebf9e;text-align:center}
 </style>
 </head>
@@ -34,30 +37,51 @@ canvas{display:block;width:100%;height:100%;border:6px solid #2e5929;border-radi
 <div class="w">
   <canvas id="c" width="408" height="408"></canvas>
   <div class="o on" id="menu">
-    <h2 style="color:#a2d149;margin:0 0 6px;font-size:24px">🐍 Змейка весёлая игра.</h2>
-    <div style="font-size:13px;color:#9ebf9e">Выбери скин:</div>
+    <h2 style="color:#a2d149;margin:0 0 6px;font-size:22px">🐍 Змейка весёлая игра 2.0</h2>
+    <div style="font-size:12px;color:#9ebf9e">Выбери скин:</div>
     <div class="row" id="skins">
       <button class="chip act" data-s="blue">🔵 Синяя</button>
       <button class="chip" data-s="fire">🔥 Огонь</button>
       <button class="chip" data-s="rainbow">🌈 Радуга</button>
       <button class="chip" data-s="ghost">👻 Неон</button>
+      <button class="chip" data-s="toxic">🟢 Токсик</button>
+      <button class="chip" data-s="gold">👑 Золото</button>
     </div>
-    <div style="font-size:13px;color:#9ebf9e">Режим поля:</div>
+    <div style="font-size:12px;color:#9ebf9e">Режим поля:</div>
     <div class="row" id="modes">
       <button class="chip act" data-m="day">☀️ День</button>
       <button class="chip" data-m="night">🔦 Ночь</button>
       <button class="chip" data-m="rocks">🪨 Камни</button>
+      <button class="chip" data-m="ice">🧊 Лёд</button>
+      <button class="chip" data-m="wrap">🌌 Без стен</button>
     </div>
-    <button class="btn" id="startBtn">ИГРАТЬ</button>
+    <div style="display:flex;gap:10px">
+      <button class="btn" id="startBtn">ИГРАТЬ</button>
+      <button class="chip" id="lbBtn" style="margin-top:8px;font-size:15px">🏆 Рекорды</button>
+    </div>
   </div>
+
+  <div class="o" id="lbScreen">
+    <h2 style="color:#ffd54f;margin:0 0 6px;font-size:24px">🏆 ТОП-5 Игроков</h2>
+    <div class="tbl" id="lbList"></div>
+    <button class="btn" id="closeLb">Назад в меню</button>
+  </div>
+
   <div class="o" id="ov">
-    <h2 style="color:#ff5252;margin:0 0 10px;font-size:26px">Игра окончена</h2>
-    <p style="font-size:18px">Счёт: <b id="fs">0</b> | Рекорд: <b id="fh">0</b></p>
-    <button class="btn" id="rb">Играть снова</button>
-    <button class="chip" id="toMenu" style="margin-top:10px">В меню</button>
+    <h2 style="color:#ff5252;margin:0 0 6px;font-size:25px">Игра окончена</h2>
+    <p style="font-size:17px;margin:4px 0">Счёт: <b id="fs">0</b> | Лучший: <b id="fh">0</b></p>
+    <div id="newRecBox" style="display:none;flex-direction:column;align-items:center">
+      <div style="color:#ffd54f;font-size:14px;font-weight:bold">🎉 Новый рекорд для таблицы!</div>
+      <input class="inp" id="pName" placeholder="Введи своё имя" maxlength="12" />
+      <button class="chip act" id="saveRec">Сохранить результат</button>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn" id="rb">Ещё раз</button>
+      <button class="chip" id="toMenu" style="margin-top:8px">В меню</button>
+    </div>
   </div>
 </div>
-<div class="h">ПК: W A S D / Стрелки • Телефон: свайпы пальцем • 🌀 Порталы</div>
+<div class="h">ПК: W A S D / Стрелки • Телефон: свайпы • Обновление 2.0</div>
 <script src="game.js"></script>
 </body>
 </html>
