@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-<title>Змейка Онлайн 8.1.1</title>
+<title>Змейка Онлайн 8.1.2</title>
 <script>document.write('<scr'+'ipt src="https://unpkg.com'+'/mqtt/dist/mqtt.min.js"></scr'+'ipt>');</script>
 <style>
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;background:radial-gradient(circle,#1d381d,#091109);color:#fff;font-family:sans-serif;user-select:none;overflow:hidden;touch-action:none}
@@ -30,6 +30,7 @@ canvas{display:block;width:100%;height:100%;border:6px solid #2b5427;border-radi
 <script data-goatcounter="https://goatcounter.com" async src="https://zgo.at"></script>
 </head>
 <body>
+<div id="globalPing" style="position:fixed;top:8px;right:10px;background:rgba(22,42,22,.9);border:1px solid #3f733b;padding:4px 9px;border-radius:10px;font-size:12px;font-weight:bold;color:#a5d6a7;z-index:50">📶 -- мс</div>
 <div class="p" id="hud1">
   <div>🍎 <span id="sc">0</span></div>
   <div style="color:#ffd54f">🔥x<span id="cm">1</span></div>
@@ -53,7 +54,7 @@ canvas{display:block;width:100%;height:100%;border:6px solid #2b5427;border-radi
       <span id="myAv">🐍</span> <b id="myNick">Игрок</b> • <span style="color:#81d4fa" id="myIdLbl">ID: ...</span>
       <button class="chip" id="profBtn" style="padding:2px 6px">✏️</button>
     </div>
-    <h2 style="color:#a2d149;margin:0 0 3px;font-size:18px">🐍 Змейка Онлайн 8.1.1</h2>
+    <h2 style="color:#a2d149;margin:0 0 3px;font-size:18px">🐍 Змейка Онлайн 8.1.2</h2>
     <div style="font-size:11px;color:#ffe57f;margin-bottom:3px">Монеты: <b id="menuCoins">0</b> 🪙 • Рекорд: <b id="hi">0</b> 🏆</div>
     <div class="row" id="skins">
       <button class="chip act" data-s="blue">🔵 Синяя</button><button class="chip" data-s="fire">🔥 Огонь</button>
@@ -125,7 +126,7 @@ canvas{display:block;width:100%;height:100%;border:6px solid #2b5427;border-radi
     <h2 id="ovTitle" style="color:#ff5252;margin:0 0 6px;font-size:23px">Игра окончена</h2>
     <p id="ovSub" style="font-size:15px;margin:4px 0">Счёт: <b id="fs">0</b> | Лучший: <b id="fh">0</b></p>
     <div id="newRecBox" style="display:none;flex-direction:column;align-items:center"><div style="color:#ffd54f;font-size:13px;font-weight:bold">🎉 Новый рекорд!</div><button class="chip act" id="saveRec">Вписать в ТОП</button></div>
-  <div style="display:flex;gap:10px;margin-top:8px"><button class="btn" id="rb">Ещё раз</button><button class="chip" id="toMenu" style="margin-top:8px">В меню</button></div>
+    <div style="display:flex;gap:10px;margin-top:8px"><button class="btn" id="rb">Ещё раз</button><button class="chip" id="toMenu" style="margin-top:8px">В меню</button></div>
   </div>
 </div>
 <button class="boost" id="boostBtn">⚡ ТУРБО-БУСТ (Пробел) — x2 очки</button>
@@ -143,7 +144,7 @@ let lb=JSON.parse(localStorage.getItem("snLb2")||"[]"),achs=JSON.parse(localStor
 let coins=+localStorage.getItem("snCoins4")||0,upg=JSON.parse(localStorage.getItem("snUpg4")||'{"shd":0,"mag":0,"hp":0,"turbo":0}');
 let hi=lb.length?lb[0].s:(+localStorage.getItem("snHi")||0);
 const notes=[220,261.6,293.7,329.6,392,440,392,329.6,293.7,261.6];
-let peer=null,conn=null,isHost=0,opp={nick:"Соперник",av:"🦊",skin:"fire"};
+let isHost=0,opp={nick:"Соперник",av:"🦊",skin:"fire"};
 
 function notify(txt){snd("ach");const el=document.getElementById("toast");el.textContent=txt;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),4500)}
 function syncProf(){document.getElementById("myAv").textContent=prof.av;document.getElementById("myNick").textContent=prof.nick;document.getElementById("myIdLbl").textContent="ID: "+prof.id;document.getElementById("profId").textContent=prof.id;document.getElementById("netMyId").textContent=prof.id}
@@ -162,11 +163,12 @@ function normId(s){
 }
 
 let client=null,oppId=null;
+function sendNet(obj){if(client&&client.connected&&oppId)client.publish("snk81/"+oppId,JSON.stringify({...obj,from:prof.id}))}
 
-function sendNet(obj){
-  if(client&&client.connected&&oppId){
-    client.publish("snk81/"+oppId,JSON.stringify({...obj,from:prof.id}));
-  }
+function updatePingUI(ms){
+  const el=document.getElementById("globalPing");
+  el.textContent="📶 "+ms+" мс";
+  el.style.color=ms<100?"#69f0ae":(ms<220?"#ffd54f":"#ff5252");
 }
 
 function initPeer(){
@@ -174,10 +176,7 @@ function initPeer(){
   if(client&&client.connected){document.getElementById("netStatus").textContent="🟢 В сети! Твой ID: "+prof.id;return}
   document.getElementById("netStatus").textContent="⏳ Подключение к серверу...";
   client=mqtt.connect("wss://broker.emqx.io:8084/mqtt");
-  client.on("connect",()=>{
-    client.subscribe("snk81/"+prof.id);
-    document.getElementById("netStatus").textContent="🟢 В сети! Твой ID: "+prof.id;
-  });
+  client.on("connect",()=>{client.subscribe("snk81/"+prof.id);document.getElementById("netStatus").textContent="🟢 В сети! Твой ID: "+prof.id});
   client.on("reconnect",()=>{document.getElementById("netStatus").textContent="🔄 Переподключение..."});
   client.on("error",()=>{document.getElementById("netStatus").textContent="⚠️ Ошибка сети"});
   client.on("message",(topic,msg)=>{
@@ -194,23 +193,20 @@ function initPeer(){
     if(d.t==="state"&&!isHost){sn=d.sn;pr=sn.map(p=>({...p}));sn2=d.sn2;pr2=sn2.map(p=>({...p}));fd=d.fd;bn=d.bn;sc=d.sc;sc2=d.sc2;lv=d.lv;lv2=d.lv2;dir=d.dir;dir2=d.dir2;mode="online";document.getElementById("netScreen").classList.remove("on");document.getElementById("menu").classList.remove("on");document.getElementById("ov").classList.remove("on");document.getElementById("hud1").style.display="none";document.getElementById("hud2").style.display="flex";over=0;paused=0;updateDuoHud();if(!anim)anim=requestAnimationFrame(loop)}
     if(d.t==="over"&&!isHost)endGame(d.title,d.sub,0);
     if(d.t==="bye"&&mode==="online"&&!over){endGame("Соперник вышел","Соединение разорвано",0);oppId=null}
+    if(d.t==="selfping")updatePingUI(Math.max(1,Date.now()-d.ts));
+    if(d.t==="ping")sendNet({t:"pong",ts:d.ts});
+    if(d.t==="pong")updatePingUI(Math.max(1,Date.now()-d.ts));
   });
 }
-
 function connectTo(targetId){
   const cleanId=normId(targetId);
   if(!cleanId||cleanId===prof.id)return;
-  initPeer();
-  oppId=cleanId;isHost=0;
+  initPeer();oppId=cleanId;isHost=0;
   document.getElementById("netStatus").textContent="⏳ Подключение к "+cleanId+"...";
   sendNet({t:"join",nick:prof.nick,av:prof.av,skin});
 }
 
-document.getElementById("netBtn").onclick=()=>{
-  document.getElementById("menu").classList.remove("on");document.getElementById("netScreen").classList.add("on");
-  document.getElementById("netFrQuick").innerHTML=friends.map(f=>`<button class="chip" onclick="connectTo('${f.id}')">${f.av} ${f.nick}</button>`).join("");
-  initPeer();
-};
+document.getElementById("netBtn").onclick=()=>{document.getElementById("menu").classList.remove("on");document.getElementById("netScreen").classList.add("on");document.getElementById("netFrQuick").innerHTML=friends.map(f=>`<button class="chip" onclick="connectTo('${f.id}')">${f.av} ${f.nick}</button>`).join("");initPeer()};
 document.getElementById("closeNet").onclick=()=>{document.getElementById("netScreen").classList.remove("on");document.getElementById("menu").classList.add("on")};
 document.getElementById("joinBtn").onclick=()=>connectTo(document.getElementById("joinIdInp").value);
 document.getElementById("copyIdBtn").onclick=()=>{navigator.clipboard?.writeText(prof.id);notify("📋 ID скопирован: "+prof.id)};
@@ -249,7 +245,6 @@ document.getElementById("mb").onclick=()=>{muted=!muted;document.getElementById(
 document.getElementById("startBtn").onclick=()=>{if(mode==="online")mode="day";init()};
 document.getElementById("rb").onclick=()=>{if(mode==="online"){document.getElementById("ov").classList.remove("on");document.getElementById("netScreen").classList.add("on")}else init()};
 document.getElementById("toMenu").onclick=()=>{if(oppId){sendNet({t:"bye"});oppId=null}mode="day";paused=0;document.getElementById("ov").classList.remove("on");document.getElementById("menu").classList.add("on")};
-
 function cell(){while(1){const p={x:Math.floor(Math.random()*g)*b,y:Math.floor(Math.random()*g)*b};if(!sn.some(s=>s.x===p.x&&s.y===p.y)&&!sn2.some(s=>s.x===p.x&&s.y===p.y)&&(!fd||fd.x!==p.x||fd.y!==p.y)&&(!bn||bn.x!==p.x||bn.y!==p.y)&&(!coin||coin.x!==p.x||coin.y!==p.y)&&(!p1||p1.x!==p.x||p1.y!==p.y)&&(!p2||p2.x!==p.x||p2.y!==p.y)&&!rocks.some(r=>r.x===p.x&&r.y===p.y)&&(!orb||orb.x!==p.x||orb.y!==p.y))return p}}
 function makePortals(){p1=null;p2=null;p1=cell();p2=cell()}
 function boom(x,y,col){for(let i=0;i<14;i++){const a=Math.PI*2*i/14,sp=2+Math.random()*3;pt.push({x:x+12,y:y+12,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,col})}}
@@ -277,8 +272,6 @@ c.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.c
 
 function addSc(n){const mult=boost?(upg.turbo?3:2):1;sc+=n*cmb*mult;document.getElementById("sc").textContent=sc;if(sc>=10)unlock("sc10");if(sc>=50)unlock("sc50");if(sc>hi){hi=sc;document.getElementById("hi").textContent=hi}}
 function endGame(title,sub,canRecord){snd("o");over=1;paused=0;boost=0;bst.classList.remove("on");if(mode==="online"&&isHost&&oppId)sendNet({t:"over",title,sub});document.getElementById("ovTitle").textContent=title;document.getElementById("ovSub").innerHTML=sub;document.getElementById("newRecBox").style.display=(canRecord&&sc>0&&(lb.length<5||sc>lb[lb.length-1].s))?"flex":"none";document.getElementById("ov").classList.add("on")}
-
-
 function step(){
   if(mode==="online"&&!isHost)return;
   if(mode==="ice"&&slide>0)slide--;else if(q.length){const nd=q.shift();if(nd!==dir&&mode==="ice")slide=1;dir=nd}
@@ -317,9 +310,10 @@ function step(){
     const hit2=(h2.x<0||h2.y<0||h2.x>=c.width||h2.y>=c.height)||(sT2<=0&&sn2.some(p=>p.x===h2.x&&p.y===h2.y))||(sT2<=0&&sn.some(p=>p.x===h2.x&&p.y===h2.y));
     if(hit2){lv2--;updateDuoHud();boom(sn2[0].x,sn2[0].y,"#ff9800");if(lv2<=0)return endGame("Победил "+prof.nick+"!","Выжил последним!",0);snd("h");sn2=[{x:12*b,y:4*b},{x:13*b,y:4*b},{x:14*b,y:4*b}];pr2=sn2.map(p=>({...p}));dir2="LEFT";q2=[];sT2=2000}
     else{sn2.unshift(h2);let g2=0;if(h2.x===fd.x&&h2.y===fd.y){sc2++;updateDuoHud();if(sc2>=15)return endGame("Победил "+opp.nick+"!","Первым собрал 15 яблок!",0);snd("e");boom(fd.x,fd.y,"#ff5252");fd=cell();g2=1}if(bn&&h2.x===bn.x&&h2.y===bn.y){sc2+=3;updateDuoHud();if(sc2>=15)return endGame("Победил "+opp.nick+"!","Первым собрал 15 яблок!",0);snd("b");boom(bn.x,bn.y,"#ffd600");sT2=4000;bn=null;g2=1}if(g2)pr2.push({...pr2[pr2.length-1]});else sn2.pop()}
-        if(oppId)sendNet({t:"state",sn,sn2,fd,bn,sc,sc2,lv,lv2,dir,dir2});
+    if(oppId)sendNet({t:"state",sn,sn2,fd,bn,sc,sc2,lv,lv2,dir,dir2});
   }
 }
+
 function getCol(i,sk,shd){
   if(shd>0)return["#fff59d","#f9a825"];if(boost&&sk===skin)return["#84ffff","#00b8d4"];
   if(sk==="fire")return i===0?["#ff6e40","#d50000"]:(i%2?["#ffab40","#ff6d00"]:["#ffd740","#ffab00"]);
@@ -371,6 +365,8 @@ function loop(ts){
   for(let i=pt.length-1;i>=0;i--){const p=pt[i];p.x+=p.vx*dt/16.67;p.y+=p.vy*dt/16.67;p.l-=dt/450;if(p.l<=0){pt.splice(i,1);continue}ctx.globalAlpha=p.l;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,3.5*p.l,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
   anim=requestAnimationFrame(loop);
 }
+initPeer();
+setInterval(()=>{if(mode==="online"&&!over&&oppId)sendNet({t:"ping",ts:Date.now()});else if(client&&client.connected)client.publish("snk81/"+prof.id,JSON.stringify({t:"selfping",ts:Date.now()}))},2000);
 anim=requestAnimationFrame(loop);
 </script>
 </body>
