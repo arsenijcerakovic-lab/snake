@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-<title>Змейка Онлайн 9.0 — 3D & Боссы</title>
+<title>Змейка Онлайн 9.0.1 — 3D & Боссы</title>
 <script>document.write('<scr'+'ipt src="https://unpkg.com'+'/mqtt/dist/mqtt.min.js"></scr'+'ipt>');</script>
 <style>
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;background:radial-gradient(circle at 50% 25%,#234723,#060d06);color:#fff;font-family:sans-serif;user-select:none;overflow:hidden;touch-action:none}
@@ -57,7 +57,7 @@ canvas{display:block;width:100%;height:100%;border:6px solid #2b5427;border-radi
       <button class="chip" id="profBtn" style="padding:2px 6px">✏️</button>
       <button class="chip" id="menuSndBtn" style="padding:2px 6px">🔊</button>
     </div>
-    <h2 style="color:#a2d149;margin:0 0 3px;font-size:18px;text-shadow:0 2px 4px #000">🐍 Змейка Онлайн 9.0 <span style="color:#4fc3f7;font-size:13px">3D</span></h2>
+    <h2 style="color:#a2d149;margin:0 0 3px;font-size:18px;text-shadow:0 2px 4px #000">🐍 Змейка Онлайн 9.0.1 <span style="color:#4fc3f7;font-size:13px">3D</span></h2>
     <div style="font-size:11px;color:#ffe57f;margin-bottom:3px">Монеты: <b id="menuCoins">0</b> 🪙 • Рекорд: <b id="hi">0</b> 🏆</div>
     <div class="row" id="skins">
       <button class="chip act" data-s="blue">🔵 Синяя</button><button class="chip" data-s="fire">🔥 Огонь</button>
@@ -79,6 +79,7 @@ canvas{display:block;width:100%;height:100%;border:6px solid #2b5427;border-radi
     </div>
     <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;justify-content:center">
       <button class="chip" id="frBtn" style="border-color:#80cbc4;color:#80cbc4">🤝 Друзья</button>
+      <button class="chip" id="chatOpenBtn" style="border-color:#4fc3f7;color:#4fc3f7">💬 Лобби и Чат</button>
       <button class="chip" id="shopBtn" style="border-color:#ffe57f;color:#ffe57f">🛒 Магазин</button>
       <button class="chip" id="lbBtn">🏆 ТОП-5</button>
       <button class="chip" id="achBtn" style="border-color:#ffca28;color:#ffca28">🎖️ Ачивки</button>
@@ -111,13 +112,43 @@ canvas{display:block;width:100%;height:100%;border:6px solid #2b5427;border-radi
     <button class="btn" id="saveProf">Сохранить</button>
   </div>
   <div class="o" id="frScreen">
-    <h2 style="color:#80cbc4;margin:0 0 4px;font-size:20px">🤝 Друзья по ID</h2>
+    <h2 style="color:#80cbc4;margin:0 0 4px;font-size:20px">🤝 Друзья и Заявки</h2>
     <div style="display:flex;gap:4px">
       <input class="inp" id="frIdInp" placeholder="ID друга (SNK-1234)" style="width:155px" />
-      <button class="chip act" id="addFrBtn">Добавить</button>
+      <button class="chip act" id="addFrBtn">Отправить заявку</button>
     </div>
     <div class="tbl" id="frList"></div>
     <button class="btn" id="closeFr">Назад</button>
+  </div>
+  <div class="o" id="socialScreen">
+    <h2 style="color:#4fc3f7;margin:0 0 4px;font-size:18px">🌐 Общее Лобби и Чат</h2>
+    <div style="font-size:11px;color:#a5d6a7;margin-bottom:4px">Игроков в сети: <b id="onlineCnt">1</b> (нажми на игрока чтобы добавить в друзья)</div>
+    <div id="lobbyList" class="row" style="max-height:48px;overflow-y:auto;margin:2px 0 5px"></div>
+    <div id="chatBox" class="tbl" style="height:125px;background:#112211;border:1px solid #2e5929;border-radius:8px;padding:4px;overflow-y:auto"></div>
+    <div style="display:flex;gap:4px;margin-top:4px;width:94%">
+      <input class="inp" id="chatInp" placeholder="Написать в чат..." style="flex:1;width:auto;text-align:left;font-size:12px" maxlength="60" />
+      <button class="chip act" id="sendChatBtn">➤</button>
+    </div>
+    <button class="btn" id="closeSocial" style="margin-top:6px;padding:6px 16px">Назад</button>
+  </div>
+  <div class="o" id="partyScreen">
+    <h2 style="color:#4fc3f7;margin:0 0 4px;font-size:18px">👥 Группа (Лобби)</h2>
+    <div id="partyMembers" style="display:flex;gap:8px;justify-content:center;margin:4px 0;font-size:12px"></div>
+    <div class="row" id="partyModes" style="margin:3px 0 5px">
+      <button class="chip act" data-pm="classic">☀️ Классика</button>
+      <button class="chip" data-pm="rocks">🪨 Камни</button>
+      <button class="chip" data-pm="wrap">🌌 Без стен</button>
+      <button class="chip" data-pm="zone" style="border-color:#ff9100;color:#ffcc80">🟥 Зона</button>
+    </div>
+    <div id="partyChat" class="tbl" style="height:105px;background:#112211;border:1px solid #2e5929;border-radius:8px;padding:4px;overflow-y:auto"></div>
+    <div style="display:flex;gap:4px;margin-top:4px;width:94%">
+      <input class="inp" id="partyInp" placeholder="Чат группы..." style="flex:1;width:auto;text-align:left;font-size:12px" maxlength="60" />
+      <button class="chip act" id="sendPartyBtn">➤</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn" id="startPartyBtn" style="padding:6px 14px">⚔️ Начать бой</button>
+      <button class="chip" id="leavePartyBtn" style="border-color:#ff5252;color:#ff8a80">Выйти</button>
+    </div>
   </div>
   <div class="o" id="netScreen">
     <h2 style="color:#4fc3f7;margin:0 0 4px;font-size:20px">🌐 Онлайн 1 на 1</h2>
@@ -149,6 +180,7 @@ canvas{display:block;width:100%;height:100%;border:6px solid #2b5427;border-radi
     <div style="display:flex;gap:10px;margin-top:8px"><button class="btn" id="rb">Ещё раз</button><button class="chip" id="toMenu" style="margin-top:8px">В меню</button></div>
   </div>
 </div>
+<div id="partyInvite" style="position:fixed;top:16px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#1e3b1e,#0f200f);border:2px solid #ffd54f;border-radius:14px;padding:12px 16px;display:none;align-items:center;gap:12px;z-index:9999;box-shadow:0 12px 35px rgba(0,0,0,.95);font-size:13px;min-width:290px;justify-content:space-between"></div>
 <button class="boost" id="boostBtn">⚡ ТУРБО-БУСТ (Пробел) — x2 очки</button>
 <script>
 const c=document.getElementById("c"),ctx=c.getContext("2d"),b=24,g=17;
@@ -159,7 +191,6 @@ let sn2=[],pr2=[],dir2="LEFT",q2=[],sc2=0,lv2=3,sT2=0;
 let zonePad=0,zoneTimer=0,chaosItem=null,chaosT=0,chaosT2=0,chamCol=["#64b5f6","#1565c0"],chamCol2=["#ff6e40","#d50000"],matDrops=[];
 
 let vol=JSON.parse(localStorage.getItem("snVol9")||'{"master":1,"music":0.6,"sfx":0.8}');
-let frReqs=JSON.parse(localStorage.getItem("snReq8")||"[]"),lobbyPlayers={},chatMsgs=[],partyOpp=null,partyHost=0;
 function syncVolUI(){
   document.getElementById("vMaster").value=Math.round(vol.master*100);document.getElementById("vMasterLbl").textContent=Math.round(vol.master*100)+"%";
   document.getElementById("vMusic").value=Math.round(vol.music*100);document.getElementById("vMusicLbl").textContent=Math.round(vol.music*100)+"%";
@@ -187,6 +218,8 @@ document.getElementById("vSfx").oninput=e=>{vol.sfx=e.target.value/100;syncVolUI
 let prof=JSON.parse(localStorage.getItem("snProf8")||"null");
 if(!prof){prof={id:"SNK-"+Math.floor(1000+Math.random()*9000),nick:"Игрок_"+Math.floor(10+Math.random()*89),av:"🐍"};localStorage.setItem("snProf8",JSON.stringify(prof))}
 let friends=JSON.parse(localStorage.getItem("snFr8")||"[]");
+let frReqs=JSON.parse(localStorage.getItem("snReq8")||"[]");
+let lobbyPlayers={},chatMsgs=[],partyOpp=null,partyHost=0;
 let lb=JSON.parse(localStorage.getItem("snLb2")||"[]"),achs=JSON.parse(localStorage.getItem("snAch4")||"{}");
 let coins=+localStorage.getItem("snCoins4")||0,upg=JSON.parse(localStorage.getItem("snUpg4")||'{"shd":0,"mag":0,"hp":0,"turbo":0}');
 let hi=lb.length?lb[0].s:(+localStorage.getItem("snHi")||0);
@@ -197,6 +230,12 @@ function notify(txt){snd("ach");const el=document.getElementById("toast");el.tex
 function syncProf(){document.getElementById("myAv").textContent=prof.av;document.getElementById("myNick").textContent=prof.nick;document.getElementById("myIdLbl").textContent="ID: "+prof.id;document.getElementById("profId").textContent=prof.id;document.getElementById("netMyId").textContent=prof.id}
 function syncCoins(){localStorage.setItem("snCoins4",coins);document.getElementById("cn").textContent=coins;document.getElementById("menuCoins").textContent=coins;document.getElementById("shopCoins").textContent=coins;if(coins>=20)unlock("rich")}
 document.getElementById("hi").textContent=hi;syncProf();syncCoins();
+
+function updateFrBadge(){
+  const fb=document.getElementById("frBtn");
+  if(fb)fb.innerHTML=frReqs.length?`🤝 Друзья <span style="background:#ff5252;color:#fff;padding:1px 5px;border-radius:10px;font-size:10px">${frReqs.length}</span>`:"🤝 Друзья";
+}
+updateFrBadge();
 
 function togglePause(){if(over||mode==="online")return;paused=!paused;document.getElementById("pauseScreen").classList.toggle("on",paused)}
 document.getElementById("pb").onclick=togglePause;document.getElementById("resumeBtn").onclick=togglePause;
@@ -224,8 +263,8 @@ function initPeer(){
   client.on("message",(topic,msg)=>{
     let d;try{d=JSON.parse(msg.toString())}catch(e){return}
     if(topic==="snk90/global"){
-      if(d.t==="presence"&&d.from!==prof.id){lobbyPlayers[d.from]={id:d.from,nick:d.nick,av:d.av,ts:Date.now()};if(document.getElementById("socialScreen")?.classList.contains("on"))renderLobby()}
-      if(d.t==="chat")addChatMsg(d.av,d.nick,d.txt,0);
+      if(d.t==="presence"&&d.from!==prof.id){lobbyPlayers[d.from]={id:d.from,nick:d.nick,av:d.av,ts:Date.now()};if(document.getElementById("socialScreen").classList.contains("on"))renderLobby()}
+      if(d.t==="chat"&&d.from!==prof.id)addChatMsg(d.av,d.nick,d.txt);
       return;
     }
     if(d.t==="join"){
@@ -243,12 +282,17 @@ function initPeer(){
     if(d.t==="selfping")updatePingUI(Math.max(1,Date.now()-d.ts));
     if(d.t==="ping")sendNet({t:"pong",ts:d.ts});
     if(d.t==="pong")updatePingUI(Math.max(1,Date.now()-d.ts));
-    if(d.t==="fr_req"){if(!friends.some(f=>f.id===d.from)&&!frReqs.some(r=>r.id===d.from)){frReqs.push({id:d.from,nick:d.nick,av:d.av});localStorage.setItem("snReq8",JSON.stringify(frReqs));notify("📩 Заявка в друзья от "+d.nick+"!");if(document.getElementById("frScreen").classList.contains("on"))renderFr()}}
+    if(d.t==="fr_req"){if(!friends.some(f=>f.id===d.from)&&!frReqs.some(r=>r.id===d.from)){frReqs.push({id:d.from,nick:d.nick,av:d.av});localStorage.setItem("snReq8",JSON.stringify(frReqs));updateFrBadge();notify("📩 Заявка в друзья от "+d.nick+"!");if(document.getElementById("frScreen").classList.contains("on"))renderFr()}}
     if(d.t==="fr_acc"){if(!friends.some(f=>f.id===d.from)){friends.push({id:d.from,nick:d.nick,av:d.av});localStorage.setItem("snFr8",JSON.stringify(friends))}notify("✅ "+d.nick+" принял заявку в друзья!");if(document.getElementById("frScreen").classList.contains("on"))renderFr()}
-    if(d.t==="lobby_inv"){snd("ach");partyBox.innerHTML=`<span>👥 <b>${d.av} ${d.nick}</b> зовёт в группу!</span><button class="chip act" onclick="joinParty('${d.from}','${d.nick}','${d.av}')">Войти</button><button class="chip" style="border-color:#ff5252" onclick="partyBox.style.display='none'">Нет</button>`;partyBox.style.display="flex"}
+    if(d.t==="lobby_inv"){
+      snd("ach");
+      const inv=document.getElementById("partyInvite");
+      inv.innerHTML=`<span>👥 <b>${d.av} ${d.nick}</b> зовёт в группу!</span><span style="display:flex;gap:5px"><button class="chip act" onclick="joinParty('${d.from}','${d.nick}','${d.av}')">Войти</button><button class="chip" style="border-color:#ff5252;color:#ff8a80" onclick="document.getElementById('partyInvite').style.display='none'">Нет</button></span>`;
+      inv.style.display="flex";
+    }
     if(d.t==="lobby_acc"){partyOpp={id:d.from,nick:d.nick,av:d.av};snd("ach");renderParty();addPartyMsg("🔔","Система",d.nick+" зашёл в группу!")}
     if(d.t==="lobby_chat")addPartyMsg(d.av,d.nick,d.txt);
-    if(d.t==="lobby_leave"){notify("👋 Игрок вышел из группы");partyOpp=null;if(pScr.classList.contains("on"))renderParty()}
+    if(d.t==="lobby_leave"){notify("👋 Игрок вышел из группы");partyOpp=null;if(document.getElementById("partyScreen").classList.contains("on"))renderParty()}
   });
 }
 function connectTo(targetId){
@@ -271,15 +315,58 @@ document.getElementById("profBtn").onclick=()=>{document.getElementById("nickInp
 document.getElementById("saveProf").onclick=()=>{prof.nick=(document.getElementById("nickInp").value.trim()||prof.nick).slice(0,12);prof.av=selAv;localStorage.setItem("snProf8",JSON.stringify(prof));syncProf();document.getElementById("profScreen").classList.remove("on");document.getElementById("menu").classList.add("on")};
 
 function renderFr(){
+  updateFrBadge();
   const box=document.getElementById("frList");
-  const reqHtml=frReqs.map(r=>`<div style="background:#1e3a1e;border-left:3px solid #ffd54f"><span>📩 <b>${r.av} ${r.nick}</b> <small>(${r.id})</small></span><span style="display:flex;gap:4px"><button class="chip act" onclick="acceptFr('${r.id}','${r.nick}','${r.av}')">✅</button><button class="chip" style="border-color:#ff5252" onclick="declineFr('${r.id}')">❌</button></span></div>`).join("");
+  const reqHtml=frReqs.map(r=>`<div style="background:#263f1e;border:1px solid #ffd54f;border-radius:8px;margin-bottom:4px"><span>📩 <b>${r.av} ${r.nick}</b> <small style="color:#ffd54f">(${r.id})</small></span><span style="display:flex;gap:4px"><button class="chip act" onclick="acceptFr('${r.id}','${r.nick}','${r.av}')">✅ Принять</button><button class="chip" style="border-color:#ff5252;color:#ff8a80" onclick="declineFr('${r.id}')">❌</button></span></div>`).join("");
   const frHtml=friends.length?friends.map(f=>`<div><span>${f.av} <b>${f.nick}</b> <small style="color:#81d4fa">(${f.id})</small></span><button class="chip act" onclick="inviteToLobby('${f.id}')">👥 В группу</button></div>`).join(""):"<div style='justify-content:center;color:#9ebf9e'>Список друзей пуст!</div>";
   box.innerHTML=reqHtml+frHtml;
 }
+window.sendFrReq=(fid)=>{const clean=normId(fid);if(!clean||clean===prof.id)return notify("⚠️ Это твой ID!");if(friends.some(f=>f.id===clean))return notify("✅ Уже в друзьях!");if(client&&client.connected){client.publish("snk90/"+clean,JSON.stringify({t:"fr_req",from:prof.id,nick:prof.nick,av:prof.av}));notify("📨 Заявка отправлена "+clean)}else notify("⚠️ Нет сети!")};
+window.acceptFr=(fid,nick,av)=>{frReqs=frReqs.filter(r=>r.id!==fid);localStorage.setItem("snReq8",JSON.stringify(frReqs));if(!friends.some(f=>f.id===fid)){friends.push({id:fid,nick,av});localStorage.setItem("snFr8",JSON.stringify(friends))}if(client&&client.connected)client.publish("snk90/"+fid,JSON.stringify({t:"fr_acc",from:prof.id,nick:prof.nick,av:prof.av}));renderFr();notify("🤝 "+nick+" теперь в друзьях!")};
+window.declineFr=(fid)=>{frReqs=frReqs.filter(r=>r.id!==fid);localStorage.setItem("snReq8",JSON.stringify(frReqs));renderFr()};
 document.getElementById("frBtn").onclick=()=>{renderFr();document.getElementById("menu").classList.remove("on");document.getElementById("frScreen").classList.add("on")};
 document.getElementById("closeFr").onclick=()=>{document.getElementById("frScreen").classList.remove("on");document.getElementById("menu").classList.add("on")};
 document.getElementById("addFrBtn").onclick=()=>{const fid=normId(document.getElementById("frIdInp").value);if(!fid)return;sendFrReq(fid);document.getElementById("frIdInp").value=""};
 
+function renderLobby(){
+  const now=Date.now(),list=Object.values(lobbyPlayers).filter(p=>now-p.ts<12000);
+  document.getElementById("onlineCnt").textContent=list.length+1;
+  document.getElementById("lobbyList").innerHTML=list.length?list.map(p=>`<button class="chip" onclick="sendFrReq('${p.id}')" title="Отправить заявку">${p.av} ${p.nick} ➕</button>`).join(""):"<span style='font-size:11px;color:#81a181'>Пока никого рядом нет</span>";
+}
+function addChatMsg(av,nick,txt){
+  chatMsgs.push({av,nick,txt});if(chatMsgs.length>35)chatMsgs.shift();
+  const box=document.getElementById("chatBox");if(!box)return;
+  box.innerHTML=chatMsgs.map(m=>`<div style="padding:3px 4px;border:none;justify-content:flex-start;gap:5px"><span>${m.av} <b style="color:#81d4fa">${m.nick}:</b> ${m.txt}</span></div>`).join("");
+  box.scrollTop=box.scrollHeight;
+}
+function sendChat(){
+  const inp=document.getElementById("chatInp"),txt=inp.value.trim();
+  if(!txt)return;
+  if(!client||!client.connected)return notify("⚠️ Нет связи с сервером!");
+  addChatMsg(prof.av,prof.nick,txt);
+  client.publish("snk90/global",JSON.stringify({t:"chat",from:prof.id,nick:prof.nick,av:prof.av,txt}));
+  inp.value="";
+}
+document.getElementById("chatOpenBtn").onclick=()=>{document.getElementById("menu").classList.remove("on");document.getElementById("socialScreen").classList.add("on");renderLobby()};
+document.getElementById("closeSocial").onclick=()=>{document.getElementById("socialScreen").classList.remove("on");document.getElementById("menu").classList.add("on")};
+document.getElementById("sendChatBtn").onclick=sendChat;
+document.getElementById("chatInp").onkeydown=e=>{if(e.key==="Enter")sendChat()};
+
+function addPartyMsg(av,nick,txt){const box=document.getElementById("partyChat");box.innerHTML+=`<div style="padding:3px 4px;border:none;justify-content:flex-start"><span>${av} <b style="color:#ffd54f">${nick}:</b> ${txt}</span></div>`;box.scrollTop=box.scrollHeight}
+function renderParty(){
+  document.querySelectorAll(".o").forEach(x=>x.classList.remove("on"));document.getElementById("partyScreen").classList.add("on");
+  document.getElementById("partyMembers").innerHTML=`<span style="background:#1b331b;padding:4px 8px;border-radius:8px;border:1px solid #4caf50">${prof.av} ${prof.nick}</span>`+(partyOpp?`<span style="background:#1b331b;padding:4px 8px;border-radius:8px;border:1px solid #4fc3f7">${partyOpp.av} ${partyOpp.nick}</span>`:`<span style="color:#81a181;padding:4px">Ожидание друга...</span>`);
+  document.getElementById("startPartyBtn").style.display=(partyHost&&partyOpp)?"inline-block":"none";
+  document.getElementById("partyModes").style.display=partyHost?"flex":"none";
+}
+window.inviteToLobby=(fid)=>{if(!client||!client.connected)return notify("⚠️ Нет сети!");partyHost=1;partyOpp=null;document.getElementById("partyChat").innerHTML="";renderParty();client.publish("snk90/"+fid,JSON.stringify({t:"lobby_inv",from:prof.id,nick:prof.nick,av:prof.av}));notify("📨 Приглашение в группу отправлено!")};
+window.joinParty=(fid,nick,av)=>{document.getElementById("partyInvite").style.display="none";partyHost=0;partyOpp={id:fid,nick,av};document.getElementById("partyChat").innerHTML="";renderParty();client.publish("snk90/"+fid,JSON.stringify({t:"lobby_acc",from:prof.id,nick:prof.nick,av:prof.av}))};
+document.querySelectorAll("#partyModes .chip").forEach(el=>el.onclick=()=>{document.querySelectorAll("#partyModes .chip").forEach(x=>x.classList.remove("act"));el.classList.add("act");netMode=el.dataset.pm});
+function sendPartyChat(){const inp=document.getElementById("partyInp"),txt=inp.value.trim();if(!txt||!partyOpp||!client||!client.connected)return;addPartyMsg(prof.av,prof.nick,txt);client.publish("snk90/"+partyOpp.id,JSON.stringify({t:"lobby_chat",av:prof.av,nick:prof.nick,txt}));inp.value=""}
+document.getElementById("sendPartyBtn").onclick=sendPartyChat;
+document.getElementById("partyInp").onkeydown=e=>{if(e.key==="Enter")sendPartyChat()};
+document.getElementById("startPartyBtn").onclick=()=>{if(partyOpp)connectTo(partyOpp.id)};
+document.getElementById("leavePartyBtn").onclick=()=>{if(partyOpp&&client&&client.connected)client.publish("snk90/"+partyOpp.id,JSON.stringify({t:"lobby_leave"}));partyOpp=null;document.getElementById("partyScreen").classList.remove("on");document.getElementById("menu").classList.add("on")};
 const achDefs=[{id:"sc10",t:"🍎 Первая кровь",d:"Набрать 10 очков"},{id:"cmb5",t:"🔥 Комбо-мастер",d:"Комбо x5"},{id:"tp5",t:"🌀 Прыгун",d:"5 порталов"},{id:"gold",t:"⭐ Золото",d:"Золотое яблоко"},{id:"boss",t:"👾 Убийца Босса",d:"Победить Босса"},{id:"duo",t:"🌐 Онлайн-боец",d:"Матч 1 на 1"},{id:"rich",t:"🪙 Богач",d:"20 монет"},{id:"sc50",t:"👑 Легенда",d:"50 очков"}];
 function unlock(id){if(achs[id])return;achs[id]=1;localStorage.setItem("snAch4",JSON.stringify(achs));const item=achDefs.find(x=>x.id===id);if(item)notify("🎖️ Ачивка: "+item.t)}
 document.querySelectorAll("#skins .chip").forEach(el=>el.onclick=()=>{document.querySelectorAll("#skins .chip").forEach(x=>x.classList.remove("act"));el.classList.add("act");skin=el.dataset.s});
@@ -419,7 +506,7 @@ function step(){
         fireballs.push({x:bh.x+12,y:bh.y+12,vx,vy,col:boss.lvl>=3?"#ea80fc":"#ff6e40"});
       }
       if(boss.lvl>=3&&bossStep%18===0){
-        const tp=cell();boss.body.forEach((seg,idx)=>{seg.x=tp.x;seg.y=tp.y});boom(tp.x,tp.y,"#ea80fc");
+        const tp=cell();boss.body.forEach((seg)=>{seg.x=tp.x;seg.y=tp.y});boom(tp.x,tp.y,"#ea80fc");
       }
     }
   }
@@ -458,6 +545,7 @@ function step(){
     if(oppId)sendNet({t:"state",sn,sn2,fd,bn,ch:chaosItem,rk:rocks,zp:zonePad,ct2:chaosT2,cc1:chamCol,cc2:chamCol2,sc,sc2,lv,lv2,dir,dir2,nm:netMode});
   }
 }
+
 function getCol(i,sk,shd){
   if(shd>0)return["#fff59d","#f9a825"];if(boost&&sk===skin)return["#84ffff","#00b8d4"];
   if(sk==="matrix")return i===0?["#69f0ae","#00c853"]:["rgba(0,230,118,0.7)","rgba(0,77,64,0.9)"];
@@ -502,9 +590,7 @@ function drawBoss3D(){
     gr.addColorStop(0,isH?"#ffffff":boss.c1);gr.addColorStop(0.35,boss.c1);gr.addColorStop(1,boss.c2);
     ctx.fillStyle=gr;ctx.beginPath();ctx.roundRect(bp.x+off,bp.y+off,sz,sz,8);ctx.fill();
     ctx.strokeStyle="rgba(255,255,255,0.4)";ctx.lineWidth=1.2;ctx.stroke();
-    if(boss.lvl>=2&&!isH){
-      ctx.fillStyle="#ffd54f";ctx.beginPath();ctx.moveTo(bp.x+12,bp.y-3);ctx.lineTo(bp.x+16,bp.y+4);ctx.lineTo(bp.x+8,bp.y+4);ctx.fill();
-    }
+    if(boss.lvl>=2&&!isH){ctx.fillStyle="#ffd54f";ctx.beginPath();ctx.moveTo(bp.x+12,bp.y-3);ctx.lineTo(bp.x+16,bp.y+4);ctx.lineTo(bp.x+8,bp.y+4);ctx.fill()}
     if(isH){
       ctx.fillStyle=boss.eye;ctx.beginPath();ctx.arc(bp.x+7,bp.y+9,3.2,0,Math.PI*2);ctx.arc(bp.x+17,bp.y+9,3.2,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#000";ctx.beginPath();ctx.arc(bp.x+7,bp.y+9,1.4,0,Math.PI*2);ctx.arc(bp.x+17,bp.y+9,1.4,0,Math.PI*2);ctx.fill();
@@ -515,7 +601,6 @@ function drawBoss3D(){
   ctx.fillStyle=boss.c1;ctx.beginPath();ctx.roundRect(hx-9,hy-15,42*(boss.hp/boss.maxHp),5,2);ctx.fill();
   ctx.fillStyle="#fff";ctx.font="bold 10px sans-serif";ctx.textAlign="center";ctx.fillText(`УР.${boss.lvl} (${boss.hp}/${boss.maxHp})`,hx+12,hy-19);ctx.textAlign="start";
 }
-
 function loop(ts){
   if(!lTs)lTs=ts;const dt=ts-lTs;lTs=ts;const baseIv=Math.max(75,125-Math.floor(sc/8)*3),iv=boost?baseIv*0.52:baseIv;
   if(!over&&!paused){
@@ -591,97 +676,6 @@ function loop(ts){
   for(let i=pt.length-1;i>=0;i--){const p=pt[i];p.x+=p.vx*dt/16.67;p.y+=p.vy*dt/16.67;p.l-=dt/450;if(p.l<=0){pt.splice(i,1);continue}ctx.globalAlpha=p.l;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,3.5*p.l,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1}
   anim=requestAnimationFrame(loop);
 }
-
-const partyBox=document.createElement("div");
-partyBox.style.cssText="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#162816;border:2px solid #4fc3f7;border-radius:14px;padding:10px 14px;display:none;align-items:center;gap:10px;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.85);font-size:13px";
-document.body.appendChild(partyBox);
-
-const w=document.querySelector(".w");
-const menuBtns=document.querySelector("#menu > div:last-child");
-const chatBtn=document.createElement("button");
-chatBtn.className="chip";chatBtn.style.cssText="border-color:#4fc3f7;color:#4fc3f7";
-chatBtn.textContent="💬 Лобби и Чат";
-menuBtns.appendChild(chatBtn);
-
-const scr=document.createElement("div");
-scr.className="o";scr.id="socialScreen";
-scr.innerHTML=`
-  <h2 style="color:#4fc3f7;margin:0 0 4px;font-size:18px">🌐 Общее Лобби и Чат</h2>
-  <div style="font-size:11px;color:#a5d6a7;margin-bottom:4px">Игроков в сети: <b id="onlineCnt">1</b></div>
-  <div id="lobbyList" class="row" style="max-height:48px;overflow-y:auto;margin:2px 0 5px"></div>
-  <div id="chatBox" class="tbl" style="height:125px;background:#112211;border:1px solid #2e5929;border-radius:8px;padding:4px;overflow-y:auto"></div>
-  <div style="display:flex;gap:4px;margin-top:4px;width:94%">
-    <input class="inp" id="chatInp" placeholder="Написать в чат..." style="flex:1;width:auto;text-align:left;font-size:12px" maxlength="60" />
-    <button class="chip act" id="sendChatBtn">➤</button>
-  </div>
-  <button class="btn" id="closeSocial" style="margin-top:6px;padding:6px 16px">Назад</button>
-`;
-w.appendChild(scr);
-
-const pScr=document.createElement("div");
-pScr.className="o";pScr.id="partyScreen";
-pScr.innerHTML=`
-  <h2 style="color:#4fc3f7;margin:0 0 4px;font-size:18px">👥 Группа (Лобби)</h2>
-  <div id="partyMembers" style="display:flex;gap:8px;justify-content:center;margin:4px 0;font-size:12px"></div>
-  <div class="row" id="partyModes" style="margin:3px 0 5px">
-    <button class="chip act" data-pm="classic">☀️ Классика</button>
-    <button class="chip" data-pm="rocks">🪨 Камни</button>
-    <button class="chip" data-pm="wrap">🌌 Без стен</button>
-    <button class="chip" data-pm="zone" style="border-color:#ff9100;color:#ffcc80">🟥 Зона</button>
-  </div>
-  <div id="partyChat" class="tbl" style="height:105px;background:#112211;border:1px solid #2e5929;border-radius:8px;padding:4px;overflow-y:auto"></div>
-  <div style="display:flex;gap:4px;margin-top:4px;width:94%">
-    <input class="inp" id="partyInp" placeholder="Чат группы..." style="flex:1;width:auto;text-align:left;font-size:12px" maxlength="60" />
-    <button class="chip act" id="sendPartyBtn">➤</button>
-  </div>
-  <div style="display:flex;gap:8px;margin-top:6px">
-    <button class="btn" id="startPartyBtn" style="padding:6px 14px">⚔️ Начать бой</button>
-    <button class="chip" id="leavePartyBtn" style="border-color:#ff5252;color:#ff8a80">Выйти</button>
-  </div>
-`;
-w.appendChild(pScr);
-
-chatBtn.onclick=()=>{document.getElementById("menu").classList.remove("on");scr.classList.add("on");renderLobby()};
-document.getElementById("closeSocial").onclick=()=>{scr.classList.remove("on");document.getElementById("menu").classList.add("on")};
-const sendChat=()=>{const inp=document.getElementById("chatInp"),txt=inp.value.trim();if(!txt||!client||!client.connected)return;client.publish("snk90/global",JSON.stringify({t:"chat",from:prof.id,nick:prof.nick,av:prof.av,txt}));inp.value=""};
-document.getElementById("sendChatBtn").onclick=sendChat;
-document.getElementById("chatInp").onkeydown=e=>{if(e.key==="Enter")sendChat()};
-
-function renderLobby(){
-  const now=Date.now(),list=Object.values(lobbyPlayers).filter(p=>now-p.ts<12000);
-  document.getElementById("onlineCnt").textContent=list.length+1;
-  document.getElementById("lobbyList").innerHTML=list.length?list.map(p=>`<button class="chip" onclick="sendFrReq('${p.id}')" title="Отправить заявку">${p.av} ${p.nick} ➕</button>`).join(""):"<span style='font-size:11px;color:#81a181'>Пока никого рядом нет</span>";
-}
-function addChatMsg(av,nick,txt){
-  chatMsgs.push({av,nick,txt});if(chatMsgs.length>30)chatMsgs.shift();
-  const box=document.getElementById("chatBox");if(!box)return;
-  box.innerHTML=chatMsgs.map(m=>`<div style="padding:3px 4px;border:none;justify-content:flex-start;gap:5px"><span>${m.av} <b style="color:#81d4fa">${m.nick}:</b> ${m.txt}</span></div>`).join("");
-  box.scrollTop=box.scrollHeight;
-}
-function addPartyMsg(av,nick,txt){
-  const box=document.getElementById("partyChat");
-  box.innerHTML+=`<div style="padding:3px 4px;border:none;justify-content:flex-start"><span>${av} <b style="color:#ffd54f">${nick}:</b> ${txt}</span></div>`;
-  box.scrollTop=box.scrollHeight;
-}
-function renderParty(){
-  document.querySelectorAll(".o").forEach(x=>x.classList.remove("on"));pScr.classList.add("on");
-  document.getElementById("partyMembers").innerHTML=`<span style="background:#1b331b;padding:4px 8px;border-radius:8px;border:1px solid #4caf50">${prof.av} ${prof.nick}</span>`+(partyOpp?`<span style="background:#1b331b;padding:4px 8px;border-radius:8px;border:1px solid #4fc3f7">${partyOpp.av} ${partyOpp.nick}</span>`:`<span style="color:#81a181;padding:4px">Ожидание друга...</span>`);
-  document.getElementById("startPartyBtn").style.display=(partyHost&&partyOpp)?"inline-block":"none";
-  document.getElementById("partyModes").style.display=partyHost?"flex":"none";
-}
-
-window.sendFrReq=(fid)=>{const clean=normId(fid);if(!clean||clean===prof.id)return notify("⚠️ Это твой ID!");if(friends.some(f=>f.id===clean))return notify("✅ Уже в друзьях!");if(client&&client.connected){client.publish("snk90/"+clean,JSON.stringify({t:"fr_req",from:prof.id,nick:prof.nick,av:prof.av}));notify("📨 Заявка отправлена "+clean)}};
-window.acceptFr=(fid,nick,av)=>{frReqs=frReqs.filter(r=>r.id!==fid);localStorage.setItem("snReq8",JSON.stringify(frReqs));if(!friends.some(f=>f.id===fid)){friends.push({id:fid,nick,av});localStorage.setItem("snFr8",JSON.stringify(friends))}if(client&&client.connected)client.publish("snk90/"+fid,JSON.stringify({t:"fr_acc",from:prof.id,nick:prof.nick,av:prof.av}));renderFr();notify("🤝 "+nick+" теперь в друзьях!")};
-window.declineFr=(fid)=>{frReqs=frReqs.filter(r=>r.id!==fid);localStorage.setItem("snReq8",JSON.stringify(frReqs));renderFr()};
-window.inviteToLobby=(fid)=>{if(!client||!client.connected)return notify("⚠️ Нет сети!");partyHost=1;partyOpp=null;document.getElementById("partyChat").innerHTML="";renderParty();client.publish("snk90/"+fid,JSON.stringify({t:"lobby_inv",from:prof.id,nick:prof.nick,av:prof.av}));notify("📨 Приглашение в группу отправлено!")};
-window.joinParty=(fid,nick,av)=>{partyBox.style.display="none";partyHost=0;partyOpp={id:fid,nick,av};document.getElementById("partyChat").innerHTML="";renderParty();client.publish("snk90/"+fid,JSON.stringify({t:"lobby_acc",from:prof.id,nick:prof.nick,av:prof.av}))};
-
-document.querySelectorAll("#partyModes .chip").forEach(el=>el.onclick=()=>{document.querySelectorAll("#partyModes .chip").forEach(x=>x.classList.remove("act"));el.classList.add("act");netMode=el.dataset.pm});
-const sendPartyChat=()=>{const inp=document.getElementById("partyInp"),txt=inp.value.trim();if(!txt||!partyOpp||!client||!client.connected)return;addPartyMsg(prof.av,prof.nick,txt);client.publish("snk90/"+partyOpp.id,JSON.stringify({t:"lobby_chat",av:prof.av,nick:prof.nick,txt}));inp.value=""};
-document.getElementById("sendPartyBtn").onclick=sendPartyChat;
-document.getElementById("partyInp").onkeydown=e=>{if(e.key==="Enter")sendPartyChat()};
-document.getElementById("startPartyBtn").onclick=()=>{if(partyOpp)connectTo(partyOpp.id)};
-document.getElementById("leavePartyBtn").onclick=()=>{if(partyOpp&&client&&client.connected)client.publish("snk90/"+partyOpp.id,JSON.stringify({t:"lobby_leave"}));partyOpp=null;pScr.classList.remove("on");document.getElementById("menu").classList.add("on")};
 
 initPeer();
 setInterval(()=>{
